@@ -105,16 +105,17 @@
 <body>
 
     <h1>🧠 AI-Смайлик: Тест Нейромережі</h1>
-    <h2>Спеціальність "Штучний інтелект та аналіз масивів даних"</h2>
+    <h2>Освітня програма "Штучний інтелект та аналіз масивів даних"</h2>
 
     <div class="instructions">
         <p><strong>Інструкція:</strong> Спробуй "зламати" нашу ML-модель!</p>
-        <p>1. Натисни **"Старт"** (якщо з'явиться кнопка).</p>
+        <p>1. Натисни "Старт" (якщо з'явиться кнопка).</p>
         <p>2. Покажи камері один із трьох станів, на яких навчали AI:</p>
-        <p>— **Радість** 🥳</p>
-        <p>— **Втома** 😴</p>
-        <p>— **Здивування** 🧐</p>
+        <p>— Радість 🥳</p>
+        <p>— Втома 😴</p>
+        <p>— Здивування 🧐</p>
         <p>AI миттєво визначить твій стан та пояснить, як це пов'язано з навчанням!</p>
+        <p><i></br>Після натиску кнопки старт потрібно зачекати хвилинку для завантаження моделі</i></p>
     </div>
 
     <div class="ai-container">
@@ -127,8 +128,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
     
     <script type="text/javascript">
-        // 1. ЗАМІНІТЬ ЦІ ЗНАЧЕННЯ:
-        const URL = "https://teachablemachine.withgoogle.com/models/TpTg6KsF0/"; // <- ВСТАВТЕ ВАШЕ ПОСИЛАННЯ
+        
+        const URL = "https://teachablemachine.withgoogle.com/models/z3zsw6Tr8/"; 
         
         let model, webcam, labelContainer, maxPredictions;
 
@@ -176,16 +177,16 @@
                     // Логіка для зв'язку з ОП
                     if (highestProb > 0.7) { // Якщо ймовірність висока (0.7 = 70%)
                         if (classPrediction.includes("Радість")) {
-                            resultHTML = `🥳 **${classPrediction}**! Ймовірність: ${Math.round(highestProb * 100)}%<br>Це **Обробка Зображень**. На ОП навчимо AI "бачити"!`;
+                            resultHTML = `🥳 ${classPrediction}! Ймовірність: ${Math.round(highestProb * 100)}%<br>SUCCESS! ML-модель розпізнала: Ти ЩАСЛИВИЙ! Це називається Обробка Зображень. На ОП навчимо AI "бачити"!`;
                         } else if (classPrediction.includes("Втома")) {
-                            resultHTML = `😴 **${classPrediction}**! Ймовірність: ${Math.round(highestProb * 100)}%<br>Це **Кластеризація Поведінки**. На ОП навчимо аналізувати патерни!`;
+                            resultHTML = `😴 ${classPrediction}! Ймовірність: ${Math.round(highestProb * 100)}%<br>Модель розпізнала: Тобі потрібен Debug-Сон. Це називається Кластеризація Поведінки. На ОП навчимо аналізувати патерни!`;
                         } else if (classPrediction.includes("Здивування")) {
-                            resultHTML = `🧐 **${classPrediction}**! Ймовірність: ${Math.round(highestProb * 100)}%<br>Ти кинув виклик нашій **Нейромережі**! На ОП навчимо покращувати точність!`;
+                            resultHTML = `🧐 ${classPrediction}! Ймовірність: ${Math.round(highestProb * 100)}%<br>WOW! AI здивований! Це називається Classification Error! Ти кинув виклик нашій Нейромережі! На ОП навчимо покращувати точність!`;
                         } else {
-                            resultHTML = `**${classPrediction}**. Ймовірність: ${Math.round(highestProb * 100)}%`;
+                            resultHTML = `${classPrediction}. Ймовірність: ${Math.round(highestProb * 100)}%`;
                         }
                     } else {
-                         resultHTML = `🤔 Невпевнено. Спробуй чіткіший вираз!`;
+                        resultHTML = `🤔 Невпевнено. Спробуй чіткіший вираз!`;
                     }
                 }
             }
