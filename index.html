@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Смайлик: Тест Нейромережі</title>
+    <style>
+        /* Основні стилі та фон */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0d0d1a; /* Темний, майже чорний фон */
+            color: #e0e0f0; /* Світло-сірий текст */
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Стиль для заголовка */
+        h1 {
+            color: #00ffcc; /* Неоновий блакитний */
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #00ffcc, 0 0 20px #00ccff; /* Неоновий ефект */
+            margin-bottom: 5px;
+        }
+        
+        /* Стиль для підзаголовка */
+        h2 {
+            color: #ff66ff; /* Неоновий рожевий */
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        /* Контейнер для моделі AI та результатів */
+        .ai-container {
+            background-color: rgba(255, 255, 255, 0.05); /* Напівпрозорий фон */
+            border: 2px solid #00ffcc;
+            box-shadow: 0 0 15px #00ffcc, inset 0 0 15px #00ffcc; /* Рамка з неоновим світінням */
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            margin: 20px 0;
+        }
+
+        /* Стиль для результату розпізнавання */
+        #label-container {
+            font-size: 1.5em;
+            margin-top: 20px;
+            font-weight: bold;
+            min-height: 50px;
+            color: #ff66ff; /* Рожевий для результатів */
+            text-shadow: 0 0 5px #ff66ff;
+        }
+
+        /* Стиль для інструкцій */
+        .instructions {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: rgba(255, 102, 255, 0.1); /* Легкий рожевий фон для інфо */
+            border-left: 5px solid #ff66ff;
+            text-align: left;
+            font-size: 1.1em;
+        }
+        .instructions p {
+            margin: 5px 0;
+        }
+        .instructions strong {
+            color: #00ffcc;
+        }
+        
+        /* Стиль для кнопок (якщо потрібні) */
+        button {
+            background-color: #00ffcc;
+            color: #0d0d1a;
+            border: none;
+            padding: 10px 20px;
+            text-transform: uppercase;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        
+        button:hover {
+            background-color: #00cc99;
+            box-shadow: 0 0 10px #00ffcc;
+        }
+
+        /* Стиль для вікна з відеопотоком */
+        #webcam-container {
+            border: 3px solid #ff66ff; /* Рамка для веб-камери */
+            border-radius: 5px;
+            box-shadow: 0 0 10px #ff66ff;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🧠 AI-Смайлик: Тест Нейромережі</h1>
+    <h2>Спеціальність "Штучний інтелект та аналіз масивів даних"</h2>
+
+    <div class="instructions">
+        <p><strong>Інструкція:</strong> Спробуй "зламати" нашу ML-модель!</p>
+        <p>1. Натисни **"Старт"** (якщо з'явиться кнопка).</p>
+        <p>2. Покажи камері один із трьох станів, на яких навчали AI:</p>
+        <p>— **Радість** 🥳</p>
+        <p>— **Втома** 😴</p>
+        <p>— **Здивування** 🧐</p>
+        <p>AI миттєво визначить твій стан та пояснить, як це пов'язано з навчанням!</p>
+    </div>
+
+    <div class="ai-container">
+        <div id="webcam-container"></div>
+        <button type="button" onclick="init()">Старт Тесту</button>
+        <div id="label-container">Чекаю на твій вираз обличчя...</div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+    
+    <script type="text/javascript">
+        // 1. ЗАМІНІТЬ ЦІ ЗНАЧЕННЯ:
+        const URL = "https://teachablemachine.withgoogle.com/models/TpTg6KsF0/"; // <- ВСТАВТЕ ВАШЕ ПОСИЛАННЯ
+        
+        let model, webcam, labelContainer, maxPredictions;
+
+        async function init() {
+            const modelURL = URL + "model.json";
+            const metadataURL = URL + "metadata.json";
+
+            // Завантаження моделі
+            model = await tmImage.load(modelURL, metadataURL);
+            maxPredictions = model.getTotalClasses();
+
+            // Налаштування веб-камери
+            const flip = true; // Відображення по горизонталі
+            webcam = new tmImage.Webcam(400, 400, flip); // Ширина та висота
+            await webcam.setup(); // Запит доступу до камери
+            await webcam.play();
+            window.requestAnimationFrame(loop);
+
+            // Додавання елементів
+            document.getElementById("webcam-container").appendChild(webcam.canvas);
+            labelContainer = document.getElementById("label-container");
+            for (let i = 0; i < maxPredictions; i++) { 
+                labelContainer.appendChild(document.createElement("div"));
+            }
+        }
+
+        async function loop() {
+            webcam.update(); // Оновлення кадру
+            await predict();
+            window.requestAnimationFrame(loop);
+        }
+
+        // 2. ФУНКЦІЯ ДЛЯ ВІДОБРАЖЕННЯ РЕЗУЛЬТАТУ ТА ПОЯСНЕННЯ ЗВ'ЯЗКУ З ОП
+        async function predict() {
+            const prediction = await model.predict(webcam.canvas);
+            let highestProb = 0;
+            let resultHTML = "";
+
+            // Знаходимо клас з найвищою ймовірністю
+            for (let i = 0; i < maxPredictions; i++) {
+                if (prediction[i].probability.toFixed(2) > highestProb) {
+                    highestProb = prediction[i].probability.toFixed(2);
+                    const classPrediction = prediction[i].className;
+
+                    // Логіка для зв'язку з ОП
+                    if (highestProb > 0.7) { // Якщо ймовірність висока (0.7 = 70%)
+                        if (classPrediction.includes("Радість")) {
+                            resultHTML = `🥳 **${classPrediction}**! Ймовірність: ${Math.round(highestProb * 100)}%<br>Це **Обробка Зображень**. На ОП навчимо AI "бачити"!`;
+                        } else if (classPrediction.includes("Втома")) {
+                            resultHTML = `😴 **${classPrediction}**! Ймовірність: ${Math.round(highestProb * 100)}%<br>Це **Кластеризація Поведінки**. На ОП навчимо аналізувати патерни!`;
+                        } else if (classPrediction.includes("Здивування")) {
+                            resultHTML = `🧐 **${classPrediction}**! Ймовірність: ${Math.round(highestProb * 100)}%<br>Ти кинув виклик нашій **Нейромережі**! На ОП навчимо покращувати точність!`;
+                        } else {
+                            resultHTML = `**${classPrediction}**. Ймовірність: ${Math.round(highestProb * 100)}%`;
+                        }
+                    } else {
+                         resultHTML = `🤔 Невпевнено. Спробуй чіткіший вираз!`;
+                    }
+                }
+            }
+
+            labelContainer.innerHTML = resultHTML; // Оновлення результату
+        }
+    </script>
+
+</body>
+</html>
